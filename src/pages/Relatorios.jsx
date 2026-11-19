@@ -27,7 +27,7 @@ function Relatorios() {
   const [relatorioMes, setRelatorioMes] = useState(new Date().getMonth() + 1)
   const [relatorioMensal, setRelatorioMensal] = useState(null)
 
-  // --- Relatório anual (NOVO) ---
+  // --- Relatório anual ---
   const [anoAnual, setAnoAnual] = useState(new Date().getFullYear())
   const [relatorioAnual, setRelatorioAnual] = useState(null)
 
@@ -71,7 +71,6 @@ function Relatorios() {
     }
   }
 
-  // NOVO
   async function buscarRelatorioAnual() {
     if (!anoAnual) {
       alert('Por favor, selecione o ano para o relatório anual.')
@@ -115,6 +114,11 @@ function Relatorios() {
                 <strong>Caixa #{caixa.id}</strong> ({caixa.status})
                 <div>Abertura: {caixa.opened_at}</div>
                 <div>Fechamento: {caixa.closed_at || 'Ainda aberto'}</div>
+                {caixa.status === 'aberto' && (
+                  <div style={{ color: '#92400e', fontWeight: 600 }}>
+                    Caixa ainda aberto: os valores abaixo são parciais.
+                  </div>
+                )}
                 <div>Vendas: <Moeda valor={caixa.total_sales} /></div>
                 <div>Retiradas: <Moeda valor={caixa.total_withdrawals} /></div>
                 <div><strong>Líquido: <Moeda valor={caixa.net_total} /></strong></div>
@@ -159,7 +163,7 @@ function Relatorios() {
         </div>
       )}
 
-      {/* ---------- RELATÓRIO DO ANO (NOVO) ---------- */}
+      {/* ---------- RELATÓRIO DO ANO ---------- */}
       <h3>Relatório do Ano</h3>
       <input
         type="number"
