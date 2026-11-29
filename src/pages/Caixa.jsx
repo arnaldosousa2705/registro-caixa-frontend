@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NumericFormat } from 'react-number-format'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 
 function Caixa() {
@@ -19,6 +19,14 @@ function Caixa() {
   const [editMotivo, setEditMotivo] = useState('')
   const [mensagem, setMensagem] = useState(null)
   const timerMensagem = useRef(null)
+
+  const navigate = useNavigate()
+
+  function sair() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('role')
+    navigate('/login')
+  }
 
   async function buscarStatus() {
     const resposta = await fetchComToken('http://127.0.0.1:5000/daily/status')
@@ -200,7 +208,13 @@ function Caixa() {
     <div className="app">
       <h1>Registro de Caixa</h1>
 
-      <Link to="/relatorios">Ver Relatórios</Link>
+      <button onClick={sair} style={{ background: '#6b7280', float: 'right' }}>
+        Sair
+      </button>
+
+      {localStorage.getItem('role') === 'admin' && (
+        <Link to="/relatorios">Ver Relatórios</Link>
+      )}
 
       {mensagem && (
         <div className={`mensagem mensagem-${mensagem.tipo}`}>
