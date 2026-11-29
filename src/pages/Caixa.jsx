@@ -3,6 +3,13 @@ import { NumericFormat } from 'react-number-format'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 
+function dataHojeBR() {
+  const d = new Date()
+  const dia = String(d.getDate()).padStart(2, '0')
+  const mes = String(d.getMonth() + 1).padStart(2, '0')
+  return `${dia}-${mes}-${d.getFullYear()}`
+}
+
 function Caixa() {
   const [caixa, setCaixa] = useState(null)
   const [valor, setValor] = useState('')
@@ -132,6 +139,9 @@ function Caixa() {
   }, [caixa])
 
   if (!caixa) return <p>Carregando...</p>
+  
+    const caixaAntigo = caixa.status === 'aberto' && caixa.date !== dataHojeBR()
+
 
   async function apagarVenda(id) {
     if (window.confirm(`Tem certeza que deseja apagar a venda #${id}?`)) {
@@ -225,6 +235,14 @@ function Caixa() {
       <div className={`status status-${caixa.status}`}>
         Status: {caixa.status}
       </div>
+      
+      {caixaAntigo && (
+        <div className="aviso">
+          Este caixa foi aberto em {caixa.date} e ainda não foi fechado.
+          Feche-o antes de começar o dia, senão as vendas de hoje entram nele.
+        </div>
+      )}
+
 
       {caixa.status === 'fechado' && (
         <button onClick={abrirCaixa}>Abrir Caixa</button>
