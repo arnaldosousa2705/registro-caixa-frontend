@@ -10,7 +10,7 @@ function Caixa() {
   const [resumo, setResumo] = useState(null)
   const [valorRetirada, setValorRetirada] = useState('')
   const [motivo, setMotivo] = useState('')
-  const [dadosDoDia, setDadosDoDia] = useState({ sales: [], withdrawals: [] })
+  const [dadosDoDia, setDadosDoDia] = useState({ sales: [], withdrawals: [], pending_sales: [], pending_withdrawals: [] })
   const [editandoVendaId, setEditandoVendaId] = useState(null)
   const [editValor, setEditValor] = useState('')
   const [editForma, setEditForma] = useState('pix')
@@ -383,6 +383,29 @@ function Caixa() {
           </ul>
         )}
       </div>
+
+              {/* --- PENDENTES (sem caixa) --- */}
+      {(dadosDoDia.pending_sales?.length > 0 || dadosDoDia.pending_withdrawals?.length > 0) && (
+        <div className="lista-dados pendentes">
+          <h3>Aguardando abertura do caixa</h3>
+          <ul>
+            {dadosDoDia.pending_sales.map((venda) => (
+              <li key={`ps-${venda.id}`} style={{ marginBottom: '8px' }}>
+                Venda #{venda.id} | {venda.date} |{' '}
+                <NumericFormat value={venda.amount} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " />
+                {' '}({venda.payment_method})
+              </li>
+            ))}
+            {dadosDoDia.pending_withdrawals.map((retirada) => (
+              <li key={`pw-${retirada.id}`} style={{ marginBottom: '8px' }}>
+                Retirada #{retirada.id} | {retirada.date} |{' '}
+                <NumericFormat value={retirada.amount} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " />
+                {' '}({retirada.reason})
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {resumo && (
         <div className="resumo">

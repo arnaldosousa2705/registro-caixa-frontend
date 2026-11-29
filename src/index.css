@@ -93,3 +93,11 @@ button:hover { background: #4338ca; }
 
 .mensagem-sucesso { background: #d1fae5; color: #065f46; }
 .mensagem-erro { background: #fee2e2; color: #991b1b; }
+
+.pendentes {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 20px;
+}
