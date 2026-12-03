@@ -102,13 +102,3 @@ button:hover { background: #4338ca; }
   margin-top: 20px;
 }
 
-.aviso {
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  color: #92400e;
-  border-radius: 6px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  font-weight: 600;
-}

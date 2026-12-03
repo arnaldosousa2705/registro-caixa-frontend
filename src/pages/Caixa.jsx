@@ -3,11 +3,18 @@ import { NumericFormat } from 'react-number-format'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 
-function dataHojeBR() {
-  const d = new Date()
-  const dia = String(d.getDate()).padStart(2, '0')
-  const mes = String(d.getMonth() + 1).padStart(2, '0')
-  return `${dia}-${mes}-${d.getFullYear()}`
+function Valor({ numero }) {
+  return (
+    <NumericFormat
+      value={numero}
+      displayType="text"
+      thousandSeparator="."
+      decimalSeparator=","
+      decimalScale={2}
+      fixedDecimalScale
+      prefix="R$ "
+    />
+  )
 }
 
 function Caixa() {
@@ -131,7 +138,6 @@ function Caixa() {
 
   useEffect(() => {
     buscarStatus()
-    buscarDadosDoDia()
   }, [])
 
   useEffect(() => {
@@ -139,9 +145,6 @@ function Caixa() {
   }, [caixa])
 
   if (!caixa) return <p>Carregando...</p>
-  
-    const caixaAntigo = caixa.status === 'aberto' && caixa.date !== dataHojeBR()
-
 
   async function apagarVenda(id) {
     if (window.confirm(`Tem certeza que deseja apagar a venda #${id}?`)) {
@@ -223,7 +226,10 @@ function Caixa() {
       </button>
 
       {localStorage.getItem('role') === 'admin' && (
-        <Link to="/relatorios">Ver Relatórios</Link>
+        <div style={{ display: 'flex', gap: '16px', marginBottom: '12px' }}>
+          <Link to="/relatorios">Ver Relatórios</Link>
+          <Link to="/usuarios">Gerenciar Usuários</Link>
+        </div>
       )}
 
       {mensagem && (
@@ -235,14 +241,6 @@ function Caixa() {
       <div className={`status status-${caixa.status}`}>
         Status: {caixa.status}
       </div>
-      
-      {caixaAntigo && (
-        <div className="aviso">
-          Este caixa foi aberto em {caixa.date} e ainda não foi fechado.
-          Feche-o antes de começar o dia, senão as vendas de hoje entram nele.
-        </div>
-      )}
-
 
       {caixa.status === 'fechado' && (
         <button onClick={abrirCaixa}>Abrir Caixa</button>
@@ -326,7 +324,10 @@ function Caixa() {
                 ) : (
                   // --- MODO DE VISUALIZAÇÃO ---
                   <>
-                    <span>#{venda.id} | {venda.date} | R$ {venda.amount} ({venda.payment_method})</span>
+                    <span>
+                      #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
+                      {venda.user && ` | por ${venda.user}`}
+                    </span>
                     {caixa.status === 'aberto' && (
                       <div>
                         <button
@@ -387,7 +388,10 @@ function Caixa() {
                   </div>
                 ) : (
                   <>
-                    <span>#{retirada.id} | {retirada.date} | R$ {retirada.amount} ({retirada.reason})</span>
+                    <span>
+                      #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
+                      {retirada.user && ` | por ${retirada.user}`}
+                    </span>
                     {caixa.status === 'aberto' && (
                       <div>
                         <button
@@ -416,23 +420,21 @@ function Caixa() {
         )}
       </div>
 
-              {/* --- PENDENTES (sem caixa) --- */}
+      {/* --- PENDENTES (sem caixa) --- */}
       {(dadosDoDia.pending_sales?.length > 0 || dadosDoDia.pending_withdrawals?.length > 0) && (
         <div className="lista-dados pendentes">
           <h3>Aguardando abertura do caixa</h3>
           <ul>
             {dadosDoDia.pending_sales.map((venda) => (
               <li key={`ps-${venda.id}`} style={{ marginBottom: '8px' }}>
-                Venda #{venda.id} | {venda.date} |{' '}
-                <NumericFormat value={venda.amount} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " />
-                {' '}({venda.payment_method})
+                Venda #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
+                {venda.user && ` | por ${venda.user}`}
               </li>
             ))}
             {dadosDoDia.pending_withdrawals.map((retirada) => (
               <li key={`pw-${retirada.id}`} style={{ marginBottom: '8px' }}>
-                Retirada #{retirada.id} | {retirada.date} |{' '}
-                <NumericFormat value={retirada.amount} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " />
-                {' '}({retirada.reason})
+                Retirada #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
+                {retirada.user && ` | por ${retirada.user}`}
               </li>
             ))}
           </ul>
@@ -442,9 +444,9 @@ function Caixa() {
       {resumo && (
         <div className="resumo">
           <h2>Resumo do dia</h2>
-          <p>Vendas: <NumericFormat value={resumo.total_sales} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " /></p>
-          <p>Retiradas: <NumericFormat value={resumo.total_withdrawals} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " /></p>
-          <p><strong>Total líquido: <NumericFormat value={resumo.net_total} displayType="text" thousandSeparator="." decimalSeparator="," decimalScale={2} fixedDecimalScale prefix="R$ " /></strong></p>
+          <p>Vendas: <Valor numero={resumo.total_sales} /></p>
+          <p>Retiradas: <Valor numero={resumo.total_withdrawals} /></p>
+          <p><strong>Total líquido: <Valor numero={resumo.net_total} /></strong></p>
         </div>
       )}
     </div>
