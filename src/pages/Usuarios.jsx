@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useMensagem } from '../hooks/useMensagem.js'
 import { Link } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
@@ -8,16 +8,7 @@ function Usuarios() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [perfil, setPerfil] = useState('funcionario')
-  const [mensagem, setMensagem] = useState(null)
-  const timerMensagem = useRef(null)
-
-  function mostrarMensagem(texto, tipo) {
-    setMensagem({ tipo, texto })
-    clearTimeout(timerMensagem.current)
-    timerMensagem.current = setTimeout(() => {
-      setMensagem(null)
-    }, 3000)
-  }
+  const { mensagem, mostrarMensagem } = useMensagem()
 
   async function buscarUsuarios() {
     const resposta = await fetchComToken(`${API_URL}/users`)
