@@ -10,19 +10,24 @@ function Login() {
 
   async function entrar(e) {
     e.preventDefault()
-    const resposta = await fetch(`${API_URL}/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: senha })
-    })
-    const dados = await resposta.json()
+    setErro(null)
+    try {
+      const resposta = await fetch(`${API_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: senha })
+      })
+      const dados = await resposta.json()
 
-    if (resposta.ok) {
-      localStorage.setItem('token', dados.token)
-      localStorage.setItem('role', dados.role)
-      navigate('/')
-    } else {
-      setErro(dados.error || 'Erro ao entrar.')
+      if (resposta.ok) {
+        localStorage.setItem('token', dados.token)
+        localStorage.setItem('role', dados.role)
+        navigate('/')
+      } else {
+        setErro(dados.error || 'Erro ao entrar.')
+      }
+    } catch {
+      setErro('Não foi possível conectar ao servidor.')
     }
   }
 
