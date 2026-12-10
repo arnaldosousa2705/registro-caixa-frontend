@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
+import { API_URL } from '../config.js'
 
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([])
@@ -19,7 +20,7 @@ function Usuarios() {
   }
 
   async function buscarUsuarios() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/users')
+    const resposta = await fetchComToken(`${API_URL}/users`)
     const dados = await resposta.json()
     if (resposta.ok) {
       setUsuarios(dados)
@@ -29,7 +30,7 @@ function Usuarios() {
   }
 
   async function criarUsuario() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/users', {
+    const resposta = await fetchComToken(`${API_URL}/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -57,7 +58,7 @@ function Usuarios() {
       }
     }
     const acao = usuario.active ? 'deactivate' : 'activate'
-    const resposta = await fetchComToken(`http://127.0.0.1:5000/users/${usuario.id}/${acao}`, {
+    const resposta = await fetchComToken(`${API_URL}/users/${usuario.id}/${acao}`, {
       method: 'POST'
     })
     const dados = await resposta.json()

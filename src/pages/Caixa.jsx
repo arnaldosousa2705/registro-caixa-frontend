@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { NumericFormat } from 'react-number-format'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
+import { API_URL } from '../config.js'
 
 function Valor({ numero }) {
   return (
@@ -43,13 +44,13 @@ function Caixa() {
   }
 
   async function buscarStatus() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/daily/status')
+    const resposta = await fetchComToken(`${API_URL}/daily/status`)
     const dados = await resposta.json()
     setCaixa(dados)
   }
 
   async function abrirCaixa() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/daily/open', {
+    const resposta = await fetchComToken(`${API_URL}/daily/open`, {
       method: 'POST'
     })
     const dados = await resposta.json()
@@ -64,9 +65,9 @@ function Caixa() {
   }
 
   async function buscarDadosDoDia() {
-    let url = 'http://127.0.0.1:5000/sales'
+    let url = `${API_URL}/sales`
     if (caixa && caixa.status === 'aberto') {
-      url = `http://127.0.0.1:5000/sales?daily_register_id=${caixa.id}`
+      url = `${API_URL}/sales?daily_register_id=${caixa.id}`
     }
     const resposta = await fetchComToken(url)
     const dados = await resposta.json()
@@ -74,7 +75,7 @@ function Caixa() {
   }
 
   async function registrarVenda() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/sales', {
+    const resposta = await fetchComToken(`${API_URL}/sales`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -94,7 +95,7 @@ function Caixa() {
   }
 
   async function registrarRetirada() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/withdrawals', {
+    const resposta = await fetchComToken(`${API_URL}/withdrawals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -115,7 +116,7 @@ function Caixa() {
   }
 
   async function fecharCaixa() {
-    const resposta = await fetchComToken('http://127.0.0.1:5000/daily/close', {
+    const resposta = await fetchComToken(`${API_URL}/daily/close`, {
       method: 'POST'
     })
     const dados = await resposta.json()
@@ -148,7 +149,7 @@ function Caixa() {
 
   async function apagarVenda(id) {
     if (window.confirm(`Tem certeza que deseja apagar a venda #${id}?`)) {
-      const resposta = await fetchComToken(`http://127.0.0.1:5000/sales/${id}`, { method: 'DELETE' })
+      const resposta = await fetchComToken(`${API_URL}/sales/${id}`, { method: 'DELETE' })
       const dados = await resposta.json()
 
       if (resposta.ok) {
@@ -162,7 +163,7 @@ function Caixa() {
 
   async function apagarRetirada(id) {
     if (window.confirm(`Tem certeza que deseja apagar a retirada #${id}?`)) {
-      const resposta = await fetchComToken(`http://127.0.0.1:5000/withdrawals/${id}`, { method: 'DELETE' })
+      const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, { method: 'DELETE' })
       const dados = await resposta.json()
       if (resposta.ok) {
         mostrarMensagem('Retirada apagada com sucesso!', 'sucesso')
@@ -174,7 +175,7 @@ function Caixa() {
   }
 
   async function salvarEdicaoVenda(id) {
-    const resposta = await fetchComToken(`http://127.0.0.1:5000/sales/${id}`, {
+    const resposta = await fetchComToken(`${API_URL}/sales/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -196,7 +197,7 @@ function Caixa() {
   }
 
   async function salvarEdicaoRetirada(id) {
-    const resposta = await fetchComToken(`http://127.0.0.1:5000/withdrawals/${id}`, {
+    const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

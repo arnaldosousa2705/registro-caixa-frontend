@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { NumericFormat } from 'react-number-format'
 import { fetchComToken } from '../api.js'
+import { API_URL } from '../config.js'
 
 // Mostra um valor em R$ no padrão brasileiro
 function Moeda({ valor }) {
@@ -38,7 +39,7 @@ function Relatorios() {
       return
     }
     try {
-      const resposta = await fetchComToken(`http://127.0.0.1:5000/reports/daily?date=${dataRelatorio}`)
+      const resposta = await fetchComToken(`${API_URL}/reports/daily?date=${dataRelatorio}`)
       const dados = await resposta.json()
 
       if (resposta.ok) {
@@ -58,7 +59,7 @@ function Relatorios() {
     }
     try {
       const resposta = await fetchComToken(
-        `http://127.0.0.1:5000/reports/monthly?year=${relatorioAno}&month=${relatorioMes}`
+        `${API_URL}/reports/monthly?year=${relatorioAno}&month=${relatorioMes}`
       )
       const dados = await resposta.json()
 
@@ -78,7 +79,7 @@ function Relatorios() {
       return
     }
     try {
-      const resposta = await fetchComToken(`http://127.0.0.1:5000/reports/yearly?year=${anoAnual}`)
+      const resposta = await fetchComToken(`${API_URL}/reports/yearly?year=${anoAnual}`)
       const dados = await resposta.json()
 
       if (resposta.ok) {
