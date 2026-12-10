@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { NumericFormat } from 'react-number-format'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
+import { useMensagem } from '../hooks/useMensagem.js'
 
 // Mostra um valor em R$ no padrão brasileiro
 function Moeda({ valor }) {
@@ -32,10 +33,11 @@ function Relatorios() {
   // --- Relatório anual ---
   const [anoAnual, setAnoAnual] = useState(new Date().getFullYear())
   const [relatorioAnual, setRelatorioAnual] = useState(null)
-
-  async function buscarRelatorioDiario() {
+  const { mensagem, mostrarMensagem } = useMensagem()
+  
+    async function buscarRelatorioDiario() {
     if (!dataRelatorio) {
-      alert('Por favor, selecione uma data para o relatório diário.')
+      mostrarMensagem('Selecione uma data para o relatório diário.', 'erro')
       return
     }
     try {
@@ -45,16 +47,17 @@ function Relatorios() {
       if (resposta.ok) {
         setRelatorioDiario(dados)
       } else {
-        console.error('Erro ao buscar relatório diário:', dados)
+        setRelatorioDiario(null)
+        mostrarMensagem(dados.error || 'Erro ao buscar o relatório diário.', 'erro')
       }
-    } catch (erro) {
-      console.error('Erro de conexão:', erro)
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function buscarRelatorioMensal() {
     if (!relatorioAno || !relatorioMes) {
-      alert('Por favor, selecione o ano e o mês para o relatório mensal.')
+      mostrarMensagem('Selecione o ano e o mês para o relatório mensal.', 'erro')
       return
     }
     try {
@@ -66,16 +69,17 @@ function Relatorios() {
       if (resposta.ok) {
         setRelatorioMensal(dados)
       } else {
-        console.error('Erro ao buscar relatório mensal:', dados)
+        setRelatorioMensal(null)
+        mostrarMensagem(dados.error || 'Erro ao buscar o relatório mensal.', 'erro')
       }
-    } catch (erro) {
-      console.error('Erro de conexão:', erro)
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function buscarRelatorioAnual() {
     if (!anoAnual) {
-      alert('Por favor, selecione o ano para o relatório anual.')
+      mostrarMensagem('Selecione o ano para o relatório anual.', 'erro')
       return
     }
     try {
@@ -85,10 +89,11 @@ function Relatorios() {
       if (resposta.ok) {
         setRelatorioAnual(dados)
       } else {
-        console.error('Erro ao buscar relatório anual:', dados)
+        setRelatorioAnual(null)
+        mostrarMensagem(dados.error || 'Erro ao buscar o relatório anual.', 'erro')
       }
-    } catch (erro) {
-      console.error('Erro de conexão:', erro)
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
@@ -96,6 +101,12 @@ function Relatorios() {
     <div className="app">
       <h1>Relatórios</h1>
       <Link to="/">Voltar para o Caixa</Link>
+
+    {mensagem && (
+      <div className={`mensagem mensagem-${mensagem.tipo}`} style={{ marginTop: '16px' }}>
+        {mensagem.texto}
+      </div>
+    )}
 
       {/* ---------- RELATÓRIO DO DIA ---------- */}
       <h3>Relatório do Dia</h3>
