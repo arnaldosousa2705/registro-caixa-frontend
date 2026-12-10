@@ -427,17 +427,99 @@ function Caixa() {
           <h3>Aguardando abertura do caixa</h3>
           <ul>
             {dadosDoDia.pending_sales.map((venda) => (
-              <li key={`ps-${venda.id}`} style={{ marginBottom: '8px' }}>
-                Venda #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
-                {venda.user && ` | por ${venda.user}`}
+              <li key={`ps-${venda.id}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                {editandoVendaId === venda.id ? (
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <NumericFormat
+                      value={editValor}
+                      onValueChange={(values) => setEditValor(values.floatValue)}
+                      thousandSeparator="."
+                      decimalSeparator=","
+                      decimalScale={2}
+                      fixedDecimalScale
+                      prefix="R$ "
+                    />
+                    <select value={editForma} onChange={(e) => setEditForma(e.target.value)}>
+                      <option value="pix">Pix</option>
+                      <option value="debito">Débito</option>
+                      <option value="credito">Crédito</option>
+                      <option value="dinheiro">Dinheiro</option>
+                    </select>
+                    <button onClick={() => salvarEdicaoVenda(venda.id)} style={{ background: '#10b981' }}>Salvar</button>
+                    <button onClick={() => setEditandoVendaId(null)} style={{ background: '#6b7280' }}>Cancelar</button>
+                  </div>
+                ) : (
+                  <>
+                    <span>
+                      Venda #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
+                      {venda.user && ` | por ${venda.user}`}
+                    </span>
+                    <div>
+                      <button
+                        onClick={() => {
+                          setEditandoVendaId(venda.id)
+                          setEditValor(venda.amount)
+                          setEditForma(venda.payment_method)
+                        }}
+                        style={{ background: '#3b82f6', marginRight: '5px' }}
+                      >
+                        Editar
+                      </button>
+                      <button onClick={() => apagarVenda(venda.id)} style={{ background: '#ef4444' }}>
+                        Apagar
+                      </button>
+                    </div>
+                  </>
+                )}
               </li>
             ))}
             {dadosDoDia.pending_withdrawals.map((retirada) => (
-              <li key={`pw-${retirada.id}`} style={{ marginBottom: '8px' }}>
-                Retirada #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
-                {retirada.user && ` | por ${retirada.user}`}
-              </li>
-            ))}
+            <li key={`pw-${retirada.id}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              {editandoRetiradaId === retirada.id ? (
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <NumericFormat
+                    value={editValorRetirada}
+                    onValueChange={(values) => setEditValorRetirada(values.floatValue)}
+                    thousandSeparator="."
+                    decimalSeparator=","
+                    decimalScale={2}
+                    fixedDecimalScale
+                    prefix="R$ "
+                  />
+                  <input
+                    type="text"
+                    value={editMotivo}
+                    onChange={(e) => setEditMotivo(e.target.value)}
+                    placeholder="Motivo"
+                  />
+                  <button onClick={() => salvarEdicaoRetirada(retirada.id)} style={{ background: '#10b981' }}>Salvar</button>
+                  <button onClick={() => setEditandoRetiradaId(null)} style={{ background: '#6b7280' }}>Cancelar</button>
+                </div>
+              ) : (
+                <>
+                  <span>
+                    Retirada #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
+                    {retirada.user && ` | por ${retirada.user}`}
+                  </span>
+                  <div>
+                    <button
+                      onClick={() => {
+                        setEditandoRetiradaId(retirada.id)
+                        setEditValorRetirada(retirada.amount)
+                        setEditMotivo(retirada.reason)
+                      }}
+                      style={{ background: '#3b82f6', marginRight: '5px' }}
+                    >
+                      Editar
+                    </button>
+                    <button onClick={() => apagarRetirada(retirada.id)} style={{ background: '#ef4444' }}>
+                      Apagar
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
+                    ))}
           </ul>
         </div>
       )}
