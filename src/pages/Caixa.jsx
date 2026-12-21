@@ -33,6 +33,7 @@ function Caixa() {
   const [editandoRetiradaId, setEditandoRetiradaId] = useState(null)
   const [editValorRetirada, setEditValorRetirada] = useState('')
   const [editMotivo, setEditMotivo] = useState('')
+  const [erroCarregamento, setErroCarregamento] = useState(null)
   const { mensagem, mostrarMensagem } = useMensagem()
 
   const navigate = useNavigate()
@@ -44,24 +45,33 @@ function Caixa() {
   }
 
   async function buscarStatus() {
-    const resposta = await fetchComToken(`${API_URL}/daily/status`)
-    const dados = await resposta.json()
-    setCaixa(dados)
+    try {
+      const resposta = await fetchComToken(`${API_URL}/daily/status`)
+      const dados = await resposta.json()
+      setCaixa(dados)
+      setErroCarregamento(null)
+    } catch {
+      setErroCarregamento('Não foi possível conectar ao servidor.')
+    }
   }
 
   async function abrirCaixa() {
-    const resposta = await fetchComToken(`${API_URL}/daily/open`, {
-      method: 'POST'
-    })
-    const dados = await resposta.json()
+    try {
+      const resposta = await fetchComToken(`${API_URL}/daily/open`, {
+        method: 'POST'
+      })
+      const dados = await resposta.json()
 
-    if (resposta.ok) {
-      mostrarMensagem('Caixa aberto com sucesso!', 'sucesso')
-      setResumo(null)
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao abrir o caixa.', 'erro')
+      if (resposta.ok) {
+        mostrarMensagem('Caixa aberto com sucesso!', 'sucesso')
+        setResumo(null)
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao abrir o caixa.', 'erro')
+      }
+      buscarStatus()
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
-    buscarStatus()
   }
 
   async function buscarDadosDoDia() {
@@ -69,64 +79,80 @@ function Caixa() {
     if (caixa && caixa.status === 'aberto') {
       url = `${API_URL}/sales?daily_register_id=${caixa.id}`
     }
-    const resposta = await fetchComToken(url)
-    const dados = await resposta.json()
-    setDadosDoDia(dados)
+    try {
+      const resposta = await fetchComToken(url)
+      const dados = await resposta.json()
+      setDadosDoDia(dados)
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
+    }
   }
 
   async function registrarVenda() {
-    const resposta = await fetchComToken(`${API_URL}/sales`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: valor,
-        payment_method: formaPagamento
+    try {
+      const resposta = await fetchComToken(`${API_URL}/sales`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: valor,
+          payment_method: formaPagamento
+        })
       })
-    })
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      mostrarMensagem('Venda registrada com sucesso!', 'sucesso')
-      setValor('')
-      buscarStatus()
-      buscarDadosDoDia()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao registrar venda.', 'erro')
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        mostrarMensagem('Venda registrada com sucesso!', 'sucesso')
+        setValor('')
+        buscarStatus()
+        buscarDadosDoDia()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao registrar venda.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function registrarRetirada() {
-    const resposta = await fetchComToken(`${API_URL}/withdrawals`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: valorRetirada,
-        reason: motivo
+    try {
+      const resposta = await fetchComToken(`${API_URL}/withdrawals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: valorRetirada,
+          reason: motivo
+        })
       })
-    })
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      mostrarMensagem('Retirada registrada com sucesso!', 'sucesso')
-      setValorRetirada('')
-      setMotivo('')
-      buscarStatus()
-      buscarDadosDoDia()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao registrar retirada.', 'erro')
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        mostrarMensagem('Retirada registrada com sucesso!', 'sucesso')
+        setValorRetirada('')
+        setMotivo('')
+        buscarStatus()
+        buscarDadosDoDia()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao registrar retirada.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function fecharCaixa() {
-    const resposta = await fetchComToken(`${API_URL}/daily/close`, {
-      method: 'POST'
-    })
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      mostrarMensagem('Caixa fechado com sucesso!', 'sucesso')
-      setResumo(dados)
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao fechar o caixa.', 'erro')
+    try {
+      const resposta = await fetchComToken(`${API_URL}/daily/close`, {
+        method: 'POST'
+      })
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        mostrarMensagem('Caixa fechado com sucesso!', 'sucesso')
+        setResumo(dados)
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao fechar o caixa.', 'erro')
+      }
+      buscarStatus()
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
-    buscarStatus()
   }
 
   useEffect(() => {
@@ -137,76 +163,101 @@ function Caixa() {
     buscarDadosDoDia()
   }, [caixa])
 
+  if (erroCarregamento) {
+    return (
+      <div className="app">
+        <p className="mensagem mensagem-erro">{erroCarregamento}</p>
+        <button onClick={buscarStatus}>Tentar novamente</button>
+      </div>
+    )
+  }
+
   if (!caixa) return <p>Carregando...</p>
 
   async function apagarVenda(id) {
     if (window.confirm(`Tem certeza que deseja apagar a venda #${id}?`)) {
-      const resposta = await fetchComToken(`${API_URL}/sales/${id}`, { method: 'DELETE' })
-      const dados = await resposta.json()
+      try {
+        const resposta = await fetchComToken(`${API_URL}/sales/${id}`, { method: 'DELETE' })
+        const dados = await resposta.json()
 
-      if (resposta.ok) {
-        mostrarMensagem('Venda apagada com sucesso!', 'sucesso')
-      } else {
-        mostrarMensagem(dados.error || 'Erro ao apagar venda.', 'erro')
+        if (resposta.ok) {
+          mostrarMensagem('Venda apagada com sucesso!', 'sucesso')
+        } else {
+          mostrarMensagem(dados.error || 'Erro ao apagar venda.', 'erro')
+        }
+        buscarDadosDoDia()
+      } catch {
+        mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
       }
-      buscarDadosDoDia()
     }
   }
 
   async function apagarRetirada(id) {
     if (window.confirm(`Tem certeza que deseja apagar a retirada #${id}?`)) {
-      const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, { method: 'DELETE' })
-      const dados = await resposta.json()
-      if (resposta.ok) {
-        mostrarMensagem('Retirada apagada com sucesso!', 'sucesso')
-      } else {
-        mostrarMensagem(dados.error || 'Erro ao apagar retirada.', 'erro')
+      try {
+        const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, { method: 'DELETE' })
+        const dados = await resposta.json()
+        if (resposta.ok) {
+          mostrarMensagem('Retirada apagada com sucesso!', 'sucesso')
+        } else {
+          mostrarMensagem(dados.error || 'Erro ao apagar retirada.', 'erro')
+        }
+        buscarDadosDoDia()
+      } catch {
+        mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
       }
-      buscarDadosDoDia()
     }
   }
 
   async function salvarEdicaoVenda(id) {
-    const resposta = await fetchComToken(`${API_URL}/sales/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: editValor,
-        payment_method: editForma
+    try {
+      const resposta = await fetchComToken(`${API_URL}/sales/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: editValor,
+          payment_method: editForma
+        })
       })
-    })
-    const dados = await resposta.json()
+      const dados = await resposta.json()
 
-    if (resposta.ok) {
-      mostrarMensagem('Venda editada com sucesso!', 'sucesso')
-      setEditandoVendaId(null)
-      setEditValor('')
-      setEditForma('pix')
-      buscarDadosDoDia()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao editar venda.', 'erro')
+      if (resposta.ok) {
+        mostrarMensagem('Venda editada com sucesso!', 'sucesso')
+        setEditandoVendaId(null)
+        setEditValor('')
+        setEditForma('pix')
+        buscarDadosDoDia()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao editar venda.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function salvarEdicaoRetirada(id) {
-    const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amount: editValorRetirada,
-        reason: editMotivo
+    try {
+      const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: editValorRetirada,
+          reason: editMotivo
+        })
       })
-    })
-    const dados = await resposta.json()
+      const dados = await resposta.json()
 
-    if (resposta.ok) {
-      mostrarMensagem('Retirada editada com sucesso!', 'sucesso')
-      setEditandoRetiradaId(null)
-      setEditValorRetirada('')
-      setEditMotivo('')
-      buscarDadosDoDia()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao editar retirada.', 'erro')
+      if (resposta.ok) {
+        mostrarMensagem('Retirada editada com sucesso!', 'sucesso')
+        setEditandoRetiradaId(null)
+        setEditValorRetirada('')
+        setEditMotivo('')
+        buscarDadosDoDia()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao editar retirada.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 

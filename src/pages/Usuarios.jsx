@@ -11,34 +11,42 @@ function Usuarios() {
   const { mensagem, mostrarMensagem } = useMensagem()
 
   async function buscarUsuarios() {
-    const resposta = await fetchComToken(`${API_URL}/users`)
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      setUsuarios(dados)
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao carregar usuários.', 'erro')
+    try {
+      const resposta = await fetchComToken(`${API_URL}/users`)
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        setUsuarios(dados)
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao carregar usuários.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
   async function criarUsuario() {
-    const resposta = await fetchComToken(`${API_URL}/users`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: email,
-        password: senha,
-        role: perfil
+    try {
+      const resposta = await fetchComToken(`${API_URL}/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          password: senha,
+          role: perfil
+        })
       })
-    })
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      mostrarMensagem('Usuário criado com sucesso!', 'sucesso')
-      setEmail('')
-      setSenha('')
-      setPerfil('funcionario')
-      buscarUsuarios()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao criar usuário.', 'erro')
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        mostrarMensagem('Usuário criado com sucesso!', 'sucesso')
+        setEmail('')
+        setSenha('')
+        setPerfil('funcionario')
+        buscarUsuarios()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao criar usuário.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
@@ -49,15 +57,19 @@ function Usuarios() {
       }
     }
     const acao = usuario.active ? 'deactivate' : 'activate'
-    const resposta = await fetchComToken(`${API_URL}/users/${usuario.id}/${acao}`, {
-      method: 'POST'
-    })
-    const dados = await resposta.json()
-    if (resposta.ok) {
-      mostrarMensagem(usuario.active ? 'Usuário desativado.' : 'Usuário reativado.', 'sucesso')
-      buscarUsuarios()
-    } else {
-      mostrarMensagem(dados.error || 'Erro ao atualizar usuário.', 'erro')
+    try {
+      const resposta = await fetchComToken(`${API_URL}/users/${usuario.id}/${acao}`, {
+        method: 'POST'
+      })
+      const dados = await resposta.json()
+      if (resposta.ok) {
+        mostrarMensagem(usuario.active ? 'Usuário desativado.' : 'Usuário reativado.', 'sucesso')
+        buscarUsuarios()
+      } else {
+        mostrarMensagem(dados.error || 'Erro ao atualizar usuário.', 'erro')
+      }
+    } catch {
+      mostrarMensagem('Não foi possível conectar ao servidor.', 'erro')
     }
   }
 
