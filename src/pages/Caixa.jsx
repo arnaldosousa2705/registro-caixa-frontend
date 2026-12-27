@@ -6,6 +6,7 @@ import { API_URL } from '../config.js'
 import { useMensagem } from '../hooks/useMensagem.js'
 import Valor from '../components/Valor.jsx'
 import LinhaVenda from '../components/LinhaVenda.jsx'
+import LinhaRetirada from '../components/LinhaRetirada.jsx'
 
 function Caixa() {
   const [caixa, setCaixa] = useState(null)
@@ -17,8 +18,6 @@ function Caixa() {
   const [dadosDoDia, setDadosDoDia] = useState({ sales: [], withdrawals: [], pending_sales: [], pending_withdrawals: [] })
   const [editandoVendaId, setEditandoVendaId] = useState(null)
   const [editandoRetiradaId, setEditandoRetiradaId] = useState(null)
-  const [editValorRetirada, setEditValorRetirada] = useState('')
-  const [editMotivo, setEditMotivo] = useState('')
   const [erroCarregamento, setErroCarregamento] = useState(null)
   const { mensagem, mostrarMensagem } = useMensagem()
 
@@ -216,23 +215,18 @@ function Caixa() {
     }
   }
 
-  async function salvarEdicaoRetirada(id) {
+  async function salvarEdicaoRetirada(id, amount, reason) {
     try {
       const resposta = await fetchComToken(`${API_URL}/withdrawals/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: editValorRetirada,
-          reason: editMotivo
-        })
+        body: JSON.stringify({ amount, reason })
       })
       const dados = await resposta.json()
 
       if (resposta.ok) {
         mostrarMensagem('Retirada editada com sucesso!', 'sucesso')
         setEditandoRetiradaId(null)
-        setEditValorRetirada('')
-        setEditMotivo('')
         buscarDadosDoDia()
       } else {
         mostrarMensagem(dados.error || 'Erro ao editar retirada.', 'erro')
@@ -347,60 +341,16 @@ function Caixa() {
         ) : (
           <ul>
             {dadosDoDia.withdrawals.map((retirada) => (
-              <li key={retirada.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                {editandoRetiradaId === retirada.id ? (
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <NumericFormat
-                      value={editValorRetirada}
-                      onValueChange={(values) => setEditValorRetirada(values.floatValue)}
-                      thousandSeparator="."
-                      decimalSeparator=","
-                      decimalScale={2}
-                      fixedDecimalScale
-                      prefix="R$ "
-                    />
-                    <input
-                      type="text"
-                      value={editMotivo}
-                      onChange={(e) => setEditMotivo(e.target.value)}
-                      placeholder="Motivo"
-                    />
-                    <button onClick={() => salvarEdicaoRetirada(retirada.id)} style={{ background: '#10b981' }}>
-                      Salvar
-                    </button>
-                    <button onClick={() => setEditandoRetiradaId(null)} style={{ background: '#6b7280' }}>
-                      Cancelar
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <span>
-                      #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
-                      {retirada.user && ` | por ${retirada.user}`}
-                    </span>
-                    {caixa.status === 'aberto' && (
-                      <div>
-                        <button
-                          onClick={() => {
-                            setEditandoRetiradaId(retirada.id)
-                            setEditValorRetirada(retirada.amount)
-                            setEditMotivo(retirada.reason)
-                          }}
-                          style={{ background: '#3b82f6', padding: '5px 10px', marginLeft: '10px' }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => apagarRetirada(retirada.id)}
-                          style={{ background: '#ef4444', padding: '5px 10px', marginLeft: '10px' }}
-                        >
-                          Apagar
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </li>
+              <LinhaRetirada
+                key={retirada.id}
+                retirada={retirada}
+                podeAlterar={caixa.status === 'aberto'}
+                editando={editandoRetiradaId === retirada.id}
+                onEditar={() => setEditandoRetiradaId(retirada.id)}
+                onCancelar={() => setEditandoRetiradaId(null)}
+                onSalvar={salvarEdicaoRetirada}
+                onApagar={apagarRetirada}
+              />
             ))}
           </ul>
         )}
@@ -425,51 +375,17 @@ function Caixa() {
               />
             ))}
             {dadosDoDia.pending_withdrawals.map((retirada) => (
-              <li key={`pw-${retirada.id}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                {editandoRetiradaId === retirada.id ? (
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <NumericFormat
-                      value={editValorRetirada}
-                      onValueChange={(values) => setEditValorRetirada(values.floatValue)}
-                      thousandSeparator="."
-                      decimalSeparator=","
-                      decimalScale={2}
-                      fixedDecimalScale
-                      prefix="R$ "
-                    />
-                    <input
-                      type="text"
-                      value={editMotivo}
-                      onChange={(e) => setEditMotivo(e.target.value)}
-                      placeholder="Motivo"
-                    />
-                    <button onClick={() => salvarEdicaoRetirada(retirada.id)} style={{ background: '#10b981' }}>Salvar</button>
-                    <button onClick={() => setEditandoRetiradaId(null)} style={{ background: '#6b7280' }}>Cancelar</button>
-                  </div>
-                ) : (
-                  <>
-                    <span>
-                      Retirada #{retirada.id} | {retirada.date} | <Valor numero={retirada.amount} /> ({retirada.reason})
-                      {retirada.user && ` | por ${retirada.user}`}
-                    </span>
-                    <div>
-                      <button
-                        onClick={() => {
-                          setEditandoRetiradaId(retirada.id)
-                          setEditValorRetirada(retirada.amount)
-                          setEditMotivo(retirada.reason)
-                        }}
-                        style={{ background: '#3b82f6', marginRight: '5px' }}
-                      >
-                        Editar
-                      </button>
-                      <button onClick={() => apagarRetirada(retirada.id)} style={{ background: '#ef4444' }}>
-                        Apagar
-                      </button>
-                    </div>
-                  </>
-                )}
-              </li>
+              <LinhaRetirada
+                key={`pw-${retirada.id}`}
+                retirada={retirada}
+                prefixo="Retirada "
+                podeAlterar={true}
+                editando={editandoRetiradaId === retirada.id}
+                onEditar={() => setEditandoRetiradaId(retirada.id)}
+                onCancelar={() => setEditandoRetiradaId(null)}
+                onSalvar={salvarEdicaoRetirada}
+                onApagar={apagarRetirada}
+              />
             ))}
           </ul>
         </div>
