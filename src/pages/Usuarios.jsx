@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
 import { useMensagem } from '../hooks/useMensagem.js'
@@ -80,8 +79,6 @@ function Usuarios() {
   return (
     <div className="app">
       <h1>Usuários</h1>
-
-      <Link to="/">Voltar para o Caixa</Link>
 
       {mensagem && (
         <div className={`mensagem mensagem-${mensagem.tipo}`} style={{ marginTop: '16px' }}>

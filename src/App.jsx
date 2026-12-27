@@ -3,6 +3,7 @@ import Caixa from './pages/Caixa.jsx'
 import Relatorios from './pages/Relatorios.jsx'
 import Usuarios from './pages/Usuarios.jsx'
 import Login from './pages/Login.jsx'
+import Layout from './components/Layout.jsx'
 import RotaProtegida from './components/RotaProtegida.jsx'
 
 function App() {
@@ -13,7 +14,7 @@ function App() {
         path="/"
         element={
           <RotaProtegida>
-            <Caixa />
+            <Layout><Caixa /></Layout>
           </RotaProtegida>
         }
       />
@@ -21,7 +22,7 @@ function App() {
         path="/relatorios"
         element={
           <RotaProtegida apenasAdmin>
-            <Relatorios />
+            <Layout><Relatorios /></Layout>
           </RotaProtegida>
         }
       />
@@ -29,7 +30,7 @@ function App() {
         path="/usuarios"
         element={
           <RotaProtegida apenasAdmin>
-            <Usuarios />
+            <Layout><Usuarios /></Layout>
           </RotaProtegida>
         }
       />

@@ -1,0 +1,18 @@
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; min-height: calc(100vh - 40px); }
+.menu { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--preto); border-radius: 20px; }
+.menu-marca { margin: 0 0 24px; color: var(--branco); font-size: 28px; font-weight: 700; line-height: 1.1; }
+.menu-marca small { display: block; font-size: 13px; font-style: italic; font-weight: 400; }
+.menu-marca span { display: block; color: var(--amarelo); }
+.menu a { padding: 14px 16px; border-radius: 12px; color: var(--branco); text-decoration: none; }
+.menu a.active { background: var(--amarelo); color: var(--preto); }
+.menu .menu-sair { margin-top: auto; background: transparent; color: var(--branco); text-align: left; }
+.menu a:focus-visible, .menu button:focus-visible { outline-color: var(--amarelo); }
+.conteudo { min-width: 0; }
+.conteudo .app { width: 100%; }
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; align-content: start; }
+  .menu { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
+  .menu-marca { width: 100%; margin-bottom: 8px; }
+  .menu .menu-sair { margin: 0 0 0 auto; }
+}

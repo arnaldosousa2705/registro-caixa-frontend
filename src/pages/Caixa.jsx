@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { NumericFormat } from 'react-number-format'
-import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
 import { useMensagem } from '../hooks/useMensagem.js'
@@ -20,14 +19,6 @@ function Caixa() {
   const [editandoRetiradaId, setEditandoRetiradaId] = useState(null)
   const [erroCarregamento, setErroCarregamento] = useState(null)
   const { mensagem, mostrarMensagem } = useMensagem()
-
-  const navigate = useNavigate()
-
-  function sair() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('role')
-    navigate('/login')
-  }
 
   async function buscarStatus() {
     try {
@@ -238,18 +229,7 @@ function Caixa() {
 
   return (
     <div className="app">
-      <h1>Registro de Caixa</h1>
-
-      <button onClick={sair} style={{ background: '#6b7280', float: 'right' }}>
-        Sair
-      </button>
-
-      {localStorage.getItem('role') === 'admin' && (
-        <div style={{ display: 'flex', gap: '16px', marginBottom: '12px' }}>
-          <Link to="/relatorios">Ver Relatórios</Link>
-          <Link to="/usuarios">Gerenciar Usuários</Link>
-        </div>
-      )}
+      <h1>Vendas</h1>
 
       {mensagem && (
         <div className={`mensagem mensagem-${mensagem.tipo}`}>

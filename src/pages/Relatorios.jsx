@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { NumericFormat } from 'react-number-format'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
@@ -100,7 +99,6 @@ function Relatorios() {
   return (
     <div className="app">
       <h1>Relatórios</h1>
-      <Link to="/">Voltar para o Caixa</Link>
 
     {mensagem && (
       <div className={`mensagem mensagem-${mensagem.tipo}`} style={{ marginTop: '16px' }}>
