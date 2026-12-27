@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
 import { useMensagem } from '../hooks/useMensagem.js'
+import './caixa.css'
+import './paginas.css'
 function Usuarios() {
   const [usuarios, setUsuarios] = useState([])
   const [email, setEmail] = useState('')
@@ -77,68 +79,53 @@ function Usuarios() {
   }, [])
 
   return (
-    <div className="app">
+    <div className="app pagina">
       <h1>Usuários</h1>
 
       {mensagem && (
-        <div className={`mensagem mensagem-${mensagem.tipo}`} style={{ marginTop: '16px' }}>
+        <div className={`mensagem mensagem-${mensagem.tipo}`} role="status">
           {mensagem.texto}
         </div>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); criarUsuario() }} style={{ marginTop: '20px' }}>
+      <form onSubmit={(e) => { e.preventDefault(); criarUsuario() }}>
         <h3>Novo usuário</h3>
-        <input
-          type="email"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Senha (mínimo 6 caracteres)"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-        />
-        <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-          <option value="funcionario">Funcionário</option>
-          <option value="admin">Administrador</option>
-        </select>
-        <button type="submit">Criar usuário</button>
+        <div className="filtros">
+          <input type="email" aria-label="E-mail" placeholder="E-mail" autoComplete="off"
+            value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="password" aria-label="Senha" placeholder="Senha (mínimo 6 caracteres)" autoComplete="new-password"
+            value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <select aria-label="Perfil" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
+            <option value="funcionario">Funcionário</option>
+            <option value="admin">Administrador</option>
+          </select>
+          <button type="submit">Criar usuário</button>
+        </div>
       </form>
 
-      <div className="lista-dados">
+      <section className="bloco">
         <h3>Usuários cadastrados</h3>
         {usuarios.length === 0 ? (
           <p>Nenhum usuário encontrado.</p>
         ) : (
-          <ul>
+          <ul className="usuarios">
             {usuarios.map((u) => (
-              <li
-                key={u.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: '8px',
-                  opacity: u.active ? 1 : 0.55
-                }}
-              >
-                <span>
-                  {u.email} | {u.role === 'admin' ? 'Administrador' : 'Funcionário'}
-                  {!u.active && ' (desativado)'}
+              <li key={u.id}>
+                <span className="email">{u.email}</span>
+                <span className={`etiqueta ${u.role === 'admin' ? 'etiqueta-admin' : ''}`}>
+                  {u.role === 'admin' ? 'Administrador' : 'Funcionário'}
                 </span>
-                <button
-                  onClick={() => alternarAtivo(u)}
-                  style={{ background: u.active ? '#ef4444' : '#10b981' }}
-                >
+                <span className={`etiqueta ${u.active ? 'status-aberto' : 'status-fechado'}`}>
+                  {u.active ? 'Ativo' : 'Desativado'}
+                </span>
+                <button className={u.active ? 'btn-desativar' : 'btn-reativar'} onClick={() => alternarAtivo(u)}>
                   {u.active ? 'Desativar' : 'Reativar'}
                 </button>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </section>
     </div>
   )
 }
