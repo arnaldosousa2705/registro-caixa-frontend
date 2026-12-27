@@ -4,20 +4,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { fetchComToken } from '../api.js'
 import { API_URL } from '../config.js'
 import { useMensagem } from '../hooks/useMensagem.js'
-
-function Valor({ numero }) {
-  return (
-    <NumericFormat
-      value={numero}
-      displayType="text"
-      thousandSeparator="."
-      decimalSeparator=","
-      decimalScale={2}
-      fixedDecimalScale
-      prefix="R$ "
-    />
-  )
-}
+import Valor from '../components/Valor.jsx'
+import LinhaVenda from '../components/LinhaVenda.jsx'
 
 function Caixa() {
   const [caixa, setCaixa] = useState(null)
@@ -28,8 +16,6 @@ function Caixa() {
   const [motivo, setMotivo] = useState('')
   const [dadosDoDia, setDadosDoDia] = useState({ sales: [], withdrawals: [], pending_sales: [], pending_withdrawals: [] })
   const [editandoVendaId, setEditandoVendaId] = useState(null)
-  const [editValor, setEditValor] = useState('')
-  const [editForma, setEditForma] = useState('pix')
   const [editandoRetiradaId, setEditandoRetiradaId] = useState(null)
   const [editValorRetirada, setEditValorRetirada] = useState('')
   const [editMotivo, setEditMotivo] = useState('')
@@ -209,23 +195,18 @@ function Caixa() {
     }
   }
 
-  async function salvarEdicaoVenda(id) {
+  async function salvarEdicaoVenda(id, amount, payment_method) {
     try {
       const resposta = await fetchComToken(`${API_URL}/sales/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: editValor,
-          payment_method: editForma
-        })
+        body: JSON.stringify({ amount, payment_method })
       })
       const dados = await resposta.json()
 
       if (resposta.ok) {
         mostrarMensagem('Venda editada com sucesso!', 'sucesso')
         setEditandoVendaId(null)
-        setEditValor('')
-        setEditForma('pix')
         buscarDadosDoDia()
       } else {
         mostrarMensagem(dados.error || 'Erro ao editar venda.', 'erro')
@@ -343,55 +324,16 @@ function Caixa() {
         ) : (
           <ul>
             {dadosDoDia.sales.map((venda) => (
-              <li key={venda.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
-                {editandoVendaId === venda.id ? (
-                  // --- MODO DE EDIÇÃO ---
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <NumericFormat
-                      value={editValor}
-                      onValueChange={(values) => setEditValor(values.floatValue)}
-                      thousandSeparator="."
-                      decimalSeparator=","
-                      decimalScale={2}
-                      fixedDecimalScale
-                      prefix="R$ "
-                    />
-                    <select value={editForma} onChange={(e) => setEditForma(e.target.value)}>
-                      <option value="pix">Pix</option>
-                      <option value="debito">Débito</option>
-                      <option value="credito">Crédito</option>
-                      <option value="dinheiro">Dinheiro</option>
-                    </select>
-                    <button onClick={() => salvarEdicaoVenda(venda.id)} style={{ background: '#10b981' }}>Salvar</button>
-                    <button onClick={() => setEditandoVendaId(null)} style={{ background: '#6b7280' }}>Cancelar</button>
-                  </div>
-                ) : (
-                  // --- MODO DE VISUALIZAÇÃO ---
-                  <>
-                    <span>
-                      #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
-                      {venda.user && ` | por ${venda.user}`}
-                    </span>
-                    {caixa.status === 'aberto' && (
-                      <div>
-                        <button
-                          onClick={() => {
-                            setEditandoVendaId(venda.id)
-                            setEditValor(venda.amount)
-                            setEditForma(venda.payment_method)
-                          }}
-                          style={{ background: '#3b82f6', marginRight: '5px' }}
-                        >
-                          Editar
-                        </button>
-                        <button onClick={() => apagarVenda(venda.id)} style={{ background: '#ef4444' }}>
-                          Apagar
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </li>
+              <LinhaVenda
+                key={venda.id}
+                venda={venda}
+                podeAlterar={caixa.status === 'aberto'}
+                editando={editandoVendaId === venda.id}
+                onEditar={() => setEditandoVendaId(venda.id)}
+                onCancelar={() => setEditandoVendaId(null)}
+                onSalvar={salvarEdicaoVenda}
+                onApagar={apagarVenda}
+              />
             ))}
           </ul>
         )}
@@ -470,51 +412,17 @@ function Caixa() {
           <h3>Aguardando abertura do caixa</h3>
           <ul>
             {dadosDoDia.pending_sales.map((venda) => (
-              <li key={`ps-${venda.id}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                {editandoVendaId === venda.id ? (
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <NumericFormat
-                      value={editValor}
-                      onValueChange={(values) => setEditValor(values.floatValue)}
-                      thousandSeparator="."
-                      decimalSeparator=","
-                      decimalScale={2}
-                      fixedDecimalScale
-                      prefix="R$ "
-                    />
-                    <select value={editForma} onChange={(e) => setEditForma(e.target.value)}>
-                      <option value="pix">Pix</option>
-                      <option value="debito">Débito</option>
-                      <option value="credito">Crédito</option>
-                      <option value="dinheiro">Dinheiro</option>
-                    </select>
-                    <button onClick={() => salvarEdicaoVenda(venda.id)} style={{ background: '#10b981' }}>Salvar</button>
-                    <button onClick={() => setEditandoVendaId(null)} style={{ background: '#6b7280' }}>Cancelar</button>
-                  </div>
-                ) : (
-                  <>
-                    <span>
-                      Venda #{venda.id} | {venda.date} | <Valor numero={venda.amount} /> ({venda.payment_method})
-                      {venda.user && ` | por ${venda.user}`}
-                    </span>
-                    <div>
-                      <button
-                        onClick={() => {
-                          setEditandoVendaId(venda.id)
-                          setEditValor(venda.amount)
-                          setEditForma(venda.payment_method)
-                        }}
-                        style={{ background: '#3b82f6', marginRight: '5px' }}
-                      >
-                        Editar
-                      </button>
-                      <button onClick={() => apagarVenda(venda.id)} style={{ background: '#ef4444' }}>
-                        Apagar
-                      </button>
-                    </div>
-                  </>
-                )}
-              </li>
+              <LinhaVenda
+                key={`ps-${venda.id}`}
+                venda={venda}
+                prefixo="Venda "
+                podeAlterar={true}
+                editando={editandoVendaId === venda.id}
+                onEditar={() => setEditandoVendaId(venda.id)}
+                onCancelar={() => setEditandoVendaId(null)}
+                onSalvar={salvarEdicaoVenda}
+                onApagar={apagarVenda}
+              />
             ))}
             {dadosDoDia.pending_withdrawals.map((retirada) => (
               <li key={`pw-${retirada.id}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
