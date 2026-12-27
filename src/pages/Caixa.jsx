@@ -6,6 +6,7 @@ import { useMensagem } from '../hooks/useMensagem.js'
 import Valor from '../components/Valor.jsx'
 import LinhaVenda from '../components/LinhaVenda.jsx'
 import LinhaRetirada from '../components/LinhaRetirada.jsx'
+import './caixa.css'
 
 function Caixa() {
   const [caixa, setCaixa] = useState(null)
@@ -51,8 +52,11 @@ function Caixa() {
   }
 
   async function buscarDadosDoDia() {
+    // Espera saber o status antes de buscar, para não misturar totais
+    if (!caixa) return
+
     let url = `${API_URL}/sales`
-    if (caixa && caixa.status === 'aberto') {
+    if (caixa.status === 'aberto') {
       url = `${API_URL}/sales?daily_register_id=${caixa.id}`
     }
     try {
@@ -228,29 +232,43 @@ function Caixa() {
   }
 
   return (
-    <div className="app">
-      <h1>Vendas</h1>
+    <div className="app vendas">
+      <header className="vendas-topo">
+        <h1>Vendas</h1>
+        <div className={`status status-${caixa.status}`}>
+          Caixa {caixa.status}
+        </div>
+        {caixa.status === 'fechado' ? (
+          <button onClick={abrirCaixa}>Abrir Caixa</button>
+        ) : (
+          <button onClick={fecharCaixa}>Fechar Caixa</button>
+        )}
+      </header>
 
       {mensagem && (
-        <div className={`mensagem mensagem-${mensagem.tipo}`}>
+        <div className={`mensagem mensagem-${mensagem.tipo}`} role="status">
           {mensagem.texto}
         </div>
       )}
 
-      <div className={`status status-${caixa.status}`}>
-        Status: {caixa.status}
+      <div className="cartoes">
+        {[
+          ['Vendas', dadosDoDia.total_sales],
+          ['Retiradas', dadosDoDia.total_withdrawals],
+          ['Líquido', dadosDoDia.net_total]
+        ].map(([titulo, total]) => (
+          <div className="cartao" key={titulo}>
+            <span>{titulo} {caixa.status === 'aberto' ? 'do caixa' : 'do dia'}</span>
+            <strong><Valor numero={total ?? 0} /></strong>
+          </div>
+        ))}
       </div>
 
-      {caixa.status === 'fechado' && (
-        <button onClick={abrirCaixa}>Abrir Caixa</button>
-      )}
-      {caixa.status === 'aberto' && (
-        <button onClick={fecharCaixa}>Fechar Caixa</button>
-      )}
-
+      <div className="formularios">
       <form onSubmit={(e) => { e.preventDefault(); registrarVenda() }}>
         <h3>Registrar Venda</h3>
         <NumericFormat
+          aria-label="Valor da venda"
           value={valor}
           onValueChange={(values) => setValor(values.floatValue)}
           thousandSeparator="."
@@ -260,7 +278,7 @@ function Caixa() {
           prefix="R$ "
           placeholder="R$ 0,00"
         />
-        <select value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)}>
+        <select aria-label="Forma de pagamento" value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)}>
           <option value="pix">Pix</option>
           <option value="debito">Débito</option>
           <option value="credito">Crédito</option>
@@ -272,6 +290,7 @@ function Caixa() {
       <form onSubmit={(e) => { e.preventDefault(); registrarRetirada() }}>
         <h3>Registrar Retirada</h3>
         <NumericFormat
+          aria-label="Valor da retirada"
           value={valorRetirada}
           onValueChange={(values) => setValorRetirada(values.floatValue)}
           thousandSeparator="."
@@ -284,11 +303,14 @@ function Caixa() {
         <input
           type="text"
           placeholder="Motivo"
+          aria-label="Motivo da retirada"
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
         />
         <button type="submit">Registrar Retirada</button>
       </form>
+
+      </div>
 
       {/* --- LISTA DE VENDAS --- */}
       <div className="lista-dados">
